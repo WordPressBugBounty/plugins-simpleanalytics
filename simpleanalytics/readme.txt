@@ -6,7 +6,7 @@ Tags: privacy-first, privacy-friendly, free analytics, website analytics, simple
 Requires at least: 7.0.7
 Tested up to: 7.1.4
 Requires PHP: 7.4.0
-Stable tag: 1.114
+Stable tag: 1.115
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -88,9 +88,6 @@ https://vimeo.com/1033359881/7e93b527ab
 **Block Your Visits Extension**
 -   Personal Visit Exclusion: Use an extension to block your own visits from being tracked, ensuring that your analytics reflect genuine user activity.
 
-**iOS App**
--   Mobile Access: Access your analytics data on the go with a dedicated iOS app, allowing for real-time insights wherever you are.
-
 == Installation ==
 
 Installing "Simple Analytics" can be done in multiple ways.
@@ -136,6 +133,12 @@ You can [leave your feedback here](https://simpleanalytics.com/feedback?ref=word
 No changes needed for upgrades.
 
 == Changelog ==
+
+= 1.115 =
+* 2026-11-09
+* Changes:
+* Remove the iOS app from the plugin readme (#57) [no ci]
+
 
 = 1.114 =
 * 2026-11-02
