@@ -2,6 +2,8 @@
 
 namespace SimpleAnalytics;
 
+defined('ABSPATH') || exit;
+
 use SimpleAnalytics\Scripts\Contracts\HasAttributes;
 use SimpleAnalytics\Scripts\Contracts\HideScriptId;
 use SimpleAnalytics\Scripts\Contracts\Script;
@@ -51,10 +53,13 @@ final class ScriptRegistry
 
     protected function addAttributesFilter($attributes)
     {
+        // Themes and other plugins can print script tags without an id.
+        $id = $attributes['id'] ?? null;
+
         foreach ($this->scripts as $script) {
             if (
                 $script instanceof HasAttributes &&
-                $script->handle() . '-js' === $attributes['id']
+                $script->handle() . '-js' === $id
             ) {
                 return array_merge(is_array($attributes) ? $attributes : iterator_to_array($attributes), $script->attributes());
             }

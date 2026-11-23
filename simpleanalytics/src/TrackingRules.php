@@ -2,8 +2,17 @@
 
 namespace SimpleAnalytics;
 
+defined('ABSPATH') || exit;
+
+use SimpleAnalytics\Support\IpAddress;
+
 class TrackingRules
 {
+    /**
+     * Pseudo-role in the excluded roles setting for multisite network administrators.
+     */
+    const SUPER_ADMIN = 'super_admin';
+
     protected $settings;
 
     public function __construct(WordPressSettings $settings)
@@ -13,13 +22,13 @@ class TrackingRules
 
     public function hasExcludedIp(): bool
     {
-        $ip = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? ($_SERVER['REMOTE_ADDR'] ?? null);
+        $ip = IpAddress::current();
 
         if (empty($ip)) return false;
 
-        $list = $this->settings->array(SettingName::EXCLUDED_IP_ADDRESSES);
+        $list = array_map([IpAddress::class, 'normalize'], $this->settings->array(SettingName::EXCLUDED_IP_ADDRESSES));
 
-        return in_array($ip, $list);
+        return in_array($ip, $list, true);
     }
 
     public function hasExcludedUserRole(): bool
@@ -31,6 +40,11 @@ class TrackingRules
         $needle = $this->settings->array(SettingName::EXCLUDED_ROLES);
 
         if ($needle === []) {
+            return true;
+        }
+
+        // Network administrators may have no role on the site they visit.
+        if (in_array(self::SUPER_ADMIN, $needle, true) && is_multisite() && is_super_admin()) {
             return true;
         }
 

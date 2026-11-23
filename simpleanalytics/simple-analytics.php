@@ -1,14 +1,14 @@
 <?php
 /*
  * Plugin Name: Simple Analytics Official
- * Version: 1.115
+ * Version: 1.116
  * Plugin URI: https://docs.simpleanalytics.com/install-simple-analytics-on-wordpress
  * Description: Embed Simple Analytics script in your WordPress website
  * Author: Simple Analytics
  * Author URI: https://simpleanalytics.com/
- * Requires at least: 7.0.7
+ * Requires at least: 7.0.8
  * Requires PHP: 7.4.0
- * Tested up to: 7.1.4
+ * Tested up to: 7.1.5
  *
  * Text Domain: simple-analytics
  * Domain Path: /lang/
@@ -29,6 +29,7 @@ define('SimpleAnalytics\\ENTRYPOINT_FILE', __FILE__);
  * @note Manual loading rather than Composer to avoid potential conflict with plugins/themes that ship older autoloader.
  */
 require __DIR__ . '/src/Support/SvgIcon.php';
+require __DIR__ . '/src/Support/IpAddress.php';
 require __DIR__ . '/helpers.php';
 require __DIR__ . '/src/Plugin.php';
 require __DIR__ . '/src/WordPressHooks.php';
@@ -49,6 +50,7 @@ require __DIR__ . '/src/Actions/AddNoScriptTag.php';
 require __DIR__ . '/src/Actions/AddPluginSettingsLink.php';
 require __DIR__ . '/src/Support/Str.php';
 require __DIR__ . '/src/Support/OnloadCallback.php';
+require __DIR__ . '/src/Support/CustomDomain.php';
 require __DIR__ . '/src/Settings/Block.php';
 require __DIR__ . '/src/Settings/Blocks/CalloutBlock.php';
 require __DIR__ . '/src/Settings/Concerns/HasDocs.php';
@@ -92,7 +94,13 @@ $adminPage = SimpleAnalytics\Settings\AdminPage::title('Simple Analytics')
         $tab->multiCheckbox(SettingName::EXCLUDED_ROLES, 'Specific User Roles to Exclude')
             ->description('When none selected, all authenticated users will be excluded from tracking.')
             ->options(function () {
-                return wp_roles()->get_names();
+                $roles = wp_roles()->get_names();
+
+                if (is_multisite()) {
+                    $roles[SimpleAnalytics\TrackingRules::SUPER_ADMIN] = 'Network administrator (Super Admin)';
+                }
+
+                return $roles;
             });
 
         $tab->ipList(SettingName::EXCLUDED_IP_ADDRESSES, 'Exclude IP Addresses')
@@ -104,7 +112,7 @@ $adminPage = SimpleAnalytics\Settings\AdminPage::title('Simple Analytics')
 
         $tab->input(SettingName::CUSTOM_DOMAIN, 'Custom Domain')
             ->placeholder('Enter your custom domain or leave it empty.')
-            ->description('E.g. api.example.com. Leave empty to use the default domain (most users).')
+            ->description('E.g. api.example.com. Requires permission to save unfiltered HTML. Leave empty to use the default domain.')
             ->docs('https://docs.simpleanalytics.com/bypass-ad-blockers');
 
         $tab->checkbox(SettingName::COLLECT_DNT, 'Collect Do Not Track')
